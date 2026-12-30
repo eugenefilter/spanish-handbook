@@ -21,7 +21,16 @@ $('article').innerHTML='<div class="hero"><h1>Испанский A0–A2</h1><p 
 section('groups','Разделы','<div class="group-grid">'+groups.map(g=>'<a class="group-card" href="'+hash(g.id)+'"><div class="group-icon" aria-hidden="true">'+icons[g.icon]+'</div><h3>'+esc(g.title)+'</h3><p>'+esc(g.description)+'</p><small>'+topics.filter(t=>t.group===g.id).length+' '+pluralTopics(topics.filter(t=>t.group===g.id).length)+'</small></a>').join('')+'</div>')+
 section('review','Стоит повторить','<div class="quick-list">'+['ser-estar-hay','possessives','reflexive-verbs','la-hora','prepositions','ir-a-infinitive','acordarse-de','study-mistakes'].map(id=>listLink(byId.get(id))).join('')+'</div>');
 }
-function showGroup(g){$('article').innerHTML=crumbs(g)+'<h1>'+esc(g.title)+'</h1><p class="subtitle">'+esc(g.description)+'</p>'+section('topics','Все темы','<div class="topic-list">'+topics.filter(t=>t.group===g.id).map(listLink).join('')+'</div>')}
+function verbRows(list){return list.map(({t,n})=>'<tr><td class="verb-num">'+n+'</td><th scope="row" class="verb-name"><a href="'+hash(t.id)+'" lang="es">'+esc(t.title)+'</a><small>'+esc(t.meaning)+'</small></th>'+t.table.slice(1).map(row=>'<td lang="es">'+esc(row[1])+'</td>').join('')+'</tr>').join('')}
+function showVerbs(g){
+ const verbs=topics.filter(t=>t.group===g.id&&t.tableTitle==='Спряжение'&&t.table.length===7).map((t,i)=>({t,n:i+1,index:normalize([t.title,t.meaning,...t.table.slice(1).map(x=>x[1])].join(' '))}));
+ $('article').innerHTML=crumbs(g)+'<h1>'+esc(g.title)+'</h1><p class="subtitle">Все формы изученных глаголов в настоящем времени.</p>'+
+ '<a class="verb-rule" href="#present">Правила спряжения -ar, -er, -ir</a>'+
+ section('topics','Все глаголы','<div class="verb-search"><label for="verbQuery">Быстрый поиск</label><div class="verb-search-input"><span class="search-icon" aria-hidden="true"></span><input id="verbQuery" type="search" placeholder="Например: estar, находиться, estoy…" autocomplete="off"></div><span class="verb-count" id="verbCount" role="status" aria-live="polite"></span></div><div class="table-wrap verb-scroll" role="region" aria-label="Таблица спряжения глаголов" tabindex="0"><table class="forms verb-table"><thead><tr><th scope="col" class="verb-num">№</th><th scope="col" class="verb-name">Глагол / перевод</th>'+persons.map(p=>'<th scope="col">'+esc(p)+'</th>').join('')+'</tr></thead><tbody id="verbRows"></tbody></table></div>');
+ const filter=()=>{const q=normalize($('verbQuery').value);const terms=q.split(' ').filter(Boolean);const rows=verbs.filter(v=>terms.every(term=>v.index.includes(term)));$('verbRows').innerHTML=rows.length?verbRows(rows):'<tr><td colspan="8" class="verb-empty">Ничего не найдено</td></tr>';$('verbCount').textContent=rows.length+' из '+verbs.length};
+ $('verbQuery').addEventListener('input',filter);filter();
+}
+function showGroup(g){if(g.id==='verbs'){showVerbs(g);return;} $('article').innerHTML=crumbs(g)+'<h1>'+esc(g.title)+'</h1><p class="subtitle">'+esc(g.description)+'</p>'+section('topics','Все темы','<div class="topic-list">'+topics.filter(t=>t.group===g.id).map(listLink).join('')+'</div>')}
 function makeTable(t){if(!t.table||!t.table.length)return '';return section('table',t.tableTitle||'Таблица','<div class="table-wrap"><table class="forms"><thead><tr>'+t.table[0].map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+t.table.slice(1).map(row=>'<tr>'+row.map((x,i)=>i===0?'<th scope="row">'+esc(x)+'</th>':'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>')}
 function showTopic(t){
 const g=groupMap.get(t.group),i=topics.indexOf(t);
@@ -34,7 +43,7 @@ makeTable(t)+section('examples','Примеры','<div class="example-list">'+t.
 }
 function setToc(){const sections=Array.from($('article').querySelectorAll('[id^="sec-"]'));$('toc').innerHTML=sections.length?'<strong>На этой странице</strong>'+sections.map(s=>'<a href="#" data-section="'+s.id+'">'+esc(s.querySelector('h2,.formula-label').textContent)+'</a>').join(''):'';$('toc').querySelectorAll('[data-section]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.dataset.section).scrollIntoView({block:'start'})})}
 function closeMenu(){ $('sidebar').classList.remove('open');$('overlay').hidden=true;$('menuToggle').setAttribute('aria-expanded','false')}
-function route(){let id;try{id=decodeURIComponent(location.hash.slice(1))||'home'}catch{id='home'};if(!byId.has(id)&&!groupMap.has(id))id='home';state.id=id;
+function route(){let id;try{id=decodeURIComponent(location.hash.slice(1))||'home'}catch{id='home'};if(!byId.has(id)&&!groupMap.has(id))id='home';state.id=id;document.documentElement.dataset.page=id;
 if(byId.has(id)){const t=byId.get(id);state.open.add(t.group);showTopic(t);document.title=t.title+' — Spanish Handbook'}else if(groupMap.has(id)){state.open.add(id);showGroup(groupMap.get(id));document.title=groupMap.get(id).title+' — Spanish Handbook'}else{showHome();document.title='Spanish Handbook — A0–A2'}
 nav();setToc();closeMenu();window.scrollTo(0,0);
 const active=$('nav').querySelector('.nav-link.active');if(active){const sb=$('sidebar');if(active.offsetTop<sb.scrollTop||active.offsetTop>sb.scrollTop+sb.clientHeight-45)sb.scrollTop=Math.max(0,active.offsetTop-130)}
