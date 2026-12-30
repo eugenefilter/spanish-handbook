@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanish Handbook — A0–A2</title>
+<meta name="description" content="Справочник по испанской грамматике и выражениям A0–A2. Правила, примеры с переводом и разбор ошибок.">
+<link rel="stylesheet" href="style.css">
+<script src="content.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<a href="#main" class="skip">Перейти к содержанию</a>
+<header class="header">
+ <button class="menu-button icon-button" id="menuToggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+ <a class="brand" href="#home"><span class="brand-mark">es<span>.</span></span><span>Spanish Handbook<small>A0 → A2</small></span></a>
+ <button class="search-trigger" id="searchTrigger"><span class="search-icon" aria-hidden="true"></span><span>Поиск по справочнику</span><kbd>Ctrl K</kbd></button>
+ <button class="icon-button theme" id="theme" aria-label="Переключить тему" title="Переключить тему">◐</button>
+</header>
+<div class="layout">
+ <aside class="sidebar" id="sidebar"><nav id="nav" aria-label="Темы справочника"></nav><div class="sidebar-footer">Материалы курса испанского A0–A2</div></aside>
+ <div id="overlay" class="overlay" hidden></div>
+ <main id="main" tabindex="-1">
+  <article id="article"></article>
+  <footer class="article-footer">Spanish Handbook · Справочник пройденных тем</footer>
+ </main>
+ <aside class="toc" id="toc" aria-label="На этой странице"></aside>
+</div>
+<dialog id="searchDialog" aria-label="Поиск по справочнику">
+ <div class="search-row"><span class="search-icon" aria-hidden="true"></span><input id="query" type="search" autocomplete="off" placeholder="Например: acordarse, гулять, во сколько…" aria-label="Поиск"><button id="closeSearch" class="icon-button" aria-label="Закрыть поиск">✕</button></div>
+ <div id="results" class="results" aria-live="polite"></div>
+ <div class="dialog-foot">Поиск по правилам, примерам и переводу · Esc — закрыть</div>
+</dialog>
+</body></html>
